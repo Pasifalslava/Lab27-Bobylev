@@ -5,6 +5,7 @@ using System.Text.Json;
 
 string dataDirectory = "data";
 string path = Path.Combine(dataDirectory, "results.json");
+string namesPath = Path.Combine(dataDirectory, "names.json");
 
 try
 {
@@ -64,6 +65,16 @@ try
     Console.WriteLine($"Количество участников: {restored.Count}");
     PrintResults(restored);
     Console.WriteLine($"Журнал сохранён: {Path.GetFullPath(path)}");
+
+    List<string> participantNames = GetParticipantNames(restored);
+    string namesJson = JsonSerializer.Serialize(
+        participantNames, new JsonSerializerOptions { WriteIndented = true });
+    File.WriteAllText(namesPath, namesJson, Encoding.UTF8);
+
+    List<string> restoredNames =
+        JsonSerializer.Deserialize<List<string>>(File.ReadAllText(namesPath, Encoding.UTF8))
+        ?? new List<string>();
+    Console.WriteLine($"Экспортировано имён: {restoredNames.Count}");
 }
 catch (JsonException)
 {
@@ -146,4 +157,16 @@ Dictionary<string, int> LoadResults(string path)
     }
 
     return results;
+}
+
+List<string> GetParticipantNames(Dictionary<string, int> results)
+{
+    List<string> names = new List<string>();
+
+    foreach (KeyValuePair<string, int> entry in results)
+    {
+        names.Add(entry.Key);
+    }
+
+    return names;
 }
